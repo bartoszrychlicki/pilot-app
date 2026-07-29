@@ -9,6 +9,7 @@ export function formatDuration(ms: number): string {
 export function createSessionStats(startTime: number = performance.now()) {
   let clicks = 0
   let resets = 0
+  let start = startTime
 
   return {
     recordIncrement() {
@@ -23,8 +24,16 @@ export function createSessionStats(startTime: number = performance.now()) {
     getResets() {
       return resets
     },
+    restore(
+      snapshot: { clicks: number; resets: number; elapsedMs: number },
+      now: number = performance.now(),
+    ) {
+      clicks = snapshot.clicks
+      resets = snapshot.resets
+      start = now - snapshot.elapsedMs
+    },
     getElapsedMs(now: number = performance.now()) {
-      return Math.max(0, now - startTime)
+      return Math.max(0, now - start)
     },
   }
 }
