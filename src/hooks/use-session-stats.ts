@@ -10,6 +10,7 @@ export interface SessionStatsSnapshot {
 export interface SessionStatsController extends SessionStatsSnapshot {
   recordIncrement: () => void
   recordReset: () => void
+  restore: (snapshot: SessionStatsSnapshot) => void
 }
 
 export function useSessionStats(
@@ -47,5 +48,13 @@ export function useSessionStats(
     refresh()
   }, [refresh, stats])
 
-  return { ...snapshot, recordIncrement, recordReset }
+  const restore = useCallback(
+    (restoredSnapshot: SessionStatsSnapshot) => {
+      stats.restore(restoredSnapshot, nowRef.current())
+      refresh()
+    },
+    [refresh, stats],
+  )
+
+  return { ...snapshot, recordIncrement, recordReset, restore }
 }

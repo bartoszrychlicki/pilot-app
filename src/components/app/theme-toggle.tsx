@@ -1,9 +1,12 @@
-import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { applyTheme, getCurrentTheme, THEME_STORAGE_KEY } from '@/lib/theme'
+import { applyTheme, THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState(getCurrentTheme)
+interface ThemeToggleProps {
+  theme: Theme
+  onThemeChange: (theme: Theme) => void
+}
+
+export function ThemeToggle({ theme, onThemeChange }: ThemeToggleProps) {
   const label = theme === 'dark' ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny'
 
   return (
@@ -22,7 +25,7 @@ export function ThemeToggle() {
         } catch {
           // The visual toggle remains functional without storage.
         }
-        setTheme(nextTheme)
+        onThemeChange(nextTheme)
       }}
     >
       <span aria-hidden="true">{theme === 'dark' ? '🌙' : '☀️'}</span>
