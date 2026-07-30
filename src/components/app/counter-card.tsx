@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Card } from '@/components/br/primitives'
 import { Button } from '@/components/ui/button'
-import { getClickNoun, readStoredCounter, STORAGE_KEY } from '@/lib/counter'
+import { getClickNoun, STORAGE_KEY } from '@/lib/counter'
 
 interface CounterCardProps {
+  value: number
+  onValueChange: (value: number) => void
   clickCount?: number
   onIncrement?: () => void
   onReset?: () => void
-}
-
-function readInitialCounter(): number {
-  try {
-    return readStoredCounter(localStorage.getItem(STORAGE_KEY))
-  } catch {
-    return 0
-  }
 }
 
 function copyWithLegacyApi(value: string): boolean {
@@ -32,19 +26,24 @@ function copyWithLegacyApi(value: string): boolean {
   return copied
 }
 
-export function CounterCard({ clickCount, onIncrement, onReset }: CounterCardProps) {
-  const [counter, setCounter] = useState(readInitialCounter)
+export function CounterCard({
+  value,
+  onValueChange,
+  clickCount,
+  onIncrement,
+  onReset,
+}: CounterCardProps) {
   const [feedback, setFeedback] = useState('')
   const counterButtonRef = useRef<HTMLButtonElement>(null)
   const feedbackTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, String(counter))
+      localStorage.setItem(STORAGE_KEY, String(value))
     } catch {
       // The counter remains usable when storage is unavailable.
     }
-  }, [counter])
+  }, [value])
 
   useEffect(
     () => () => {
@@ -74,17 +73,17 @@ export function CounterCard({ clickCount, onIncrement, onReset }: CounterCardPro
   const increment = useCallback(() => {
     pulse()
     onIncrement?.()
-    setCounter((value) => value + 1)
-  }, [onIncrement, pulse])
+    onValueChange(value + 1)
+  }, [onIncrement, onValueChange, pulse, value])
 
   const decrement = useCallback(() => {
     setCounter((value) => Math.max(0, value - 1))
   }, [])
 
   const reset = useCallback(() => {
-    setCounter(0)
+    onValueChange(0)
     onReset?.()
-  }, [onReset])
+  }, [onReset, onValueChange])
 
   useEffect(() => {
     const handleKeydown = (event: KeyboardEvent) => {
@@ -128,15 +127,15 @@ export function CounterCard({ clickCount, onIncrement, onReset }: CounterCardPro
   const copy = useCallback(async () => {
     try {
       if (navigator.clipboard !== undefined) {
-        await navigator.clipboard.writeText(String(counter))
-      } else if (!copyWithLegacyApi(String(counter))) {
+        await navigator.clipboard.writeText(String(value))
+      } else if (!copyWithLegacyApi(String(value))) {
         throw new Error('Clipboard API is unavailable')
       }
       showFeedback('Skopiowano!', true)
     } catch {
       showFeedback('Nie udało się skopiować', false)
     }
-  }, [counter, showFeedback])
+  }, [showFeedback, value])
 
   const clickCountLabel =
     clickCount === undefined ? '' : ` (${clickCount} ${getClickNoun(clickCount)})`
@@ -155,7 +154,7 @@ export function CounterCard({ clickCount, onIncrement, onReset }: CounterCardPro
           aria-live="polite"
           onClick={increment}
         >
-          Licznik: {counter}
+          Licznik: {value}
           {clickCountLabel}
         </Button>
         <Button
@@ -181,7 +180,7 @@ export function CounterCard({ clickCount, onIncrement, onReset }: CounterCardPro
           type="button"
           variant="outline"
           className="counter-card__secondary"
-          disabled={counter === 0}
+          disabled={value === 0}
           onClick={reset}
         >
           Reset

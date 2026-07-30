@@ -2,9 +2,34 @@ import './setup/jsdom-env.ts'
 
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import React from 'react'
+import React, { useState } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { CounterCard } from '../src/components/app/counter-card.tsx'
+
+interface CounterHarnessProps {
+  initialValue?: number
+  clickCount?: number
+  onIncrement?: () => void
+  onReset?: () => void
+}
+
+function CounterHarness({
+  initialValue = 0,
+  clickCount,
+  onIncrement,
+  onReset,
+}: CounterHarnessProps) {
+  const [value, setValue] = useState(initialValue)
+  return (
+    <CounterCard
+      value={value}
+      onValueChange={setValue}
+      clickCount={clickCount}
+      onIncrement={onIncrement}
+      onReset={onReset}
+    />
+  )
+}
 
 afterEach(() => {
   cleanup()
@@ -12,11 +37,11 @@ afterEach(() => {
 })
 
 test('increments, resets, persists and handles keyboard shortcuts', () => {
-  localStorage.setItem('pilot-counter', '2')
   let increments = 0
   let resets = 0
   render(
-    <CounterCard
+    <CounterHarness
+      initialValue={2}
       clickCount={0}
       onIncrement={() => {
         increments += 1
@@ -87,7 +112,7 @@ test('decrements to zero, persists the value and leaves session statistics uncha
 })
 
 test('ignores shortcuts in text fields and restarts the pulse animation', () => {
-  render(<CounterCard />)
+  render(<CounterHarness />)
   const counter = screen.getByRole('button', { name: /Licznik: 0/ })
   const input = document.createElement('input')
   document.body.append(input)
@@ -120,7 +145,7 @@ test('copies through Clipboard API and reports success', async (t) => {
     }
   })
 
-  render(<CounterCard />)
+  render(<CounterHarness />)
   fireEvent.click(screen.getByRole('button', { name: /Licznik: 0/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Kopiuj wartość licznika' }))
 
@@ -130,9 +155,17 @@ test('copies through Clipboard API and reports success', async (t) => {
 
 test('reports an error when no clipboard implementation is available', async () => {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
-  render(<CounterCard />)
+  render(<CounterHarness />)
   fireEvent.click(screen.getByRole('button', { name: 'Kopiuj wartość licznika' }))
   await waitFor(() =>
     assert.equal(screen.getByText('Nie udało się skopiować').textContent, 'Nie udało się skopiować'),
   )
+})
+
+test('persists controlled value updates received from its parent', () => {
+  const { rerender } = render(<CounterCard value={3} onValueChange={() => {}} />)
+  assert.equal(localStorage.getItem('pilot-counter'), '3')
+
+  rerender(<CounterCard value={9} onValueChange={() => {}} />)
+  assert.equal(localStorage.getItem('pilot-counter'), '9')
 })
