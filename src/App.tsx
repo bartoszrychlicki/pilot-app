@@ -5,6 +5,7 @@ import { CounterCard } from '@/components/app/counter-card'
 import { SiteFooter } from '@/components/app/site-footer'
 import { StatsPanel } from '@/components/app/stats-panel'
 import { ThemeToggle } from '@/components/app/theme-toggle'
+import { WeatherWidget } from '@/components/app/weather-widget'
 import { Hero } from '@/components/br/hero'
 import { Section, SectionHead } from '@/components/br/section-head'
 import { useBRTheme } from '@/components/br/theme-provider'
@@ -62,6 +63,7 @@ export function App() {
       <div className="app-topbar">
         <Topbar brand="pilot-app" links={TOPBAR_LINKS} />
         <div className="app-topbar__action">
+          <WeatherWidget />
           <ThemeToggle theme={theme} onThemeChange={handleThemeChange} />
         </div>
       </div>
