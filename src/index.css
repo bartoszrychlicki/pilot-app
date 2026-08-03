@@ -63,6 +63,10 @@ summary:focus-visible {
   top: 15px;
   right: max(24px, calc((100vw - 1280px) / 2 + 24px));
   z-index: calc(var(--z-sticky) + 1);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .theme-toggle {
@@ -70,6 +74,38 @@ summary:focus-visible {
   border-color: var(--border);
   background: var(--surface-2);
   color: var(--text);
+}
+
+.weather-widget {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.weather-widget__icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
+
+.weather-widget__temperature {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-widget__location {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .app-hero {
