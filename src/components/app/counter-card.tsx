@@ -76,6 +76,10 @@ export function CounterCard({
     onValueChange(value + 1)
   }, [onIncrement, onValueChange, pulse, value])
 
+  const decrement = useCallback(() => {
+    setCounter((value) => Math.max(0, value - 1))
+  }, [])
+
   const reset = useCallback(() => {
     onValueChange(0)
     onReset?.()
@@ -152,6 +156,16 @@ export function CounterCard({
         >
           Licznik: {value}
           {clickCountLabel}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="counter-card__secondary"
+          aria-label="Zmniejsz licznik o 1"
+          disabled={counter === 0}
+          onClick={decrement}
+        >
+          −1
         </Button>
         <Button
           type="button"
